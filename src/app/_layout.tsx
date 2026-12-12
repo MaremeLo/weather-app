@@ -1,10 +1,30 @@
-import { AuthProvider } from '@/context/AuthContext';
-import { Stack } from 'expo-router';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
+
+function RootNavigator() {
+  const { session, loading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+    const onLoginScreen = (segments[0] as string) === 'login';
+
+    if (!session && !onLoginScreen) {
+      router.replace('/login' as any);
+    } else if (session && onLoginScreen) {
+      router.replace('/');
+    }
+  }, [session, loading, segments]);
+
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <RootNavigator />
     </AuthProvider>
   );
 }
