@@ -11,6 +11,7 @@ import {
 
 export default function LoginScreen() {
   const { signIn, signUp } = useAuth();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
@@ -23,16 +24,20 @@ export default function LoginScreen() {
       setMessage('Please enter your email and password.');
       return;
     }
+    if (isSignUp && !name.trim()) {
+      setMessage('Please enter your name.');
+      return;
+    }
     setBusy(true);
     const error = isSignUp
-      ? await signUp(email.trim(), password)
+      ? await signUp(email.trim(), password, name)
       : await signIn(email.trim(), password);
     setBusy(false);
 
     if (error) {
       setMessage(error);
     } else if (isSignUp) {
-      setMessage('Account created. Now log in (check your email if asked to confirm).');
+      setMessage('Account created. Now log in.');
       setIsSignUp(false);
     }
   };
@@ -42,6 +47,14 @@ export default function LoginScreen() {
       <Text style={styles.title}>Weather App</Text>
       <Text style={styles.subtitle}>{isSignUp ? 'Create an account' : 'Welcome back'}</Text>
 
+      {isSignUp ? (
+        <TextInput
+          style={styles.input}
+          placeholder="Your name"
+          value={name}
+          onChangeText={setName}
+        />
+      ) : null}
       <TextInput
         style={styles.input}
         placeholder="Email"

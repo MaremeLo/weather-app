@@ -23,6 +23,12 @@ export default function HomeScreen() {
   const { coords, city, loading: locLoading, usingDefault, error: locError } = useLocation();
   const { favorites, removeFavorite, refresh: refreshFavorites } = useFavorites();
 
+  // Name from sign up, or the part of the email before the @
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    '';
+
   // null = show my GPS location, otherwise show the selected favorite
   const [selected, setSelected] = useState<Favorite | null>(null);
 
@@ -51,7 +57,7 @@ export default function HomeScreen() {
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}
     >
       <View style={styles.header}>
-        <Text style={styles.email}>{user?.email}</Text>
+        <Text style={styles.email}>Hello, {displayName}</Text>
         <TouchableOpacity onPress={signOut}>
           <Text style={styles.logout}>Log out</Text>
         </TouchableOpacity>
@@ -126,7 +132,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f7fd' },
   content: { padding: 24, paddingTop: 56 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  email: { color: '#666', fontSize: 13 },
+  email: { color: '#333', fontSize: 15, fontWeight: '600' },
   logout: { color: '#d33', fontWeight: '600' },
   searchButton: {
     backgroundColor: '#208AEF',
