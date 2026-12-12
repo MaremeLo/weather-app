@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "327191216574",
+    "project_id": "weather-app-ce524",
+    "storage_bucket": "weather-app-ce524.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:327191216574:android:ca50777e2dee55a071b9ef",
+        "android_client_info": {
+          "package_name": "com.Mareme.weatherapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIcxQBExIjxQ4ZJcoCvkGXFXftwQ7OkGA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
