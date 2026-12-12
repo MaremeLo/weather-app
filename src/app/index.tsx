@@ -1,6 +1,9 @@
 import { useAuth } from '@/context/AuthContext';
+import { Favorite, useFavorites } from '@/hooks/useFavorites';
 import { useLocation } from '@/hooks/useLocation';
 import { describeWeather, useWeather } from '@/hooks/useWeather';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -15,12 +18,31 @@ import {
 const FALLBACK = { latitude: 14.6937, longitude: -17.4441 };
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { user, signOut } = useAuth();
   const { coords, city, loading: locLoading, usingDefault, error: locError } = useLocation();
+  const { favorites, removeFavorite, refresh: refreshFavorites } = useFavorites();
 
-  const lat = coords?.latitude ?? FALLBACK.latitude;
-  const lon = coords?.longitude ?? FALLBACK.longitude;
+  // null = show my GPS location, otherwise show the selected favorite
+  const [selected, setSelected] = useState<Favorite | null>(null);
+
+  // Reload favorites every time we come back from the search screen
+  useFocusEffect(
+    useCallback(() => {
+      refreshFavorites();
+    }, [refreshFavorites])
+  );
+
+  const lat = selected?.latitude ?? coords?.latitude ?? FALLBACK.latitude;
+  const lon = selected?.longitude ?? coords?.longitude ?? FALLBACK.longitude;
   const { weather, loading, error, refresh } = useWeather(lat, lon);
+
+  const title = selected ? selected.city : locLoading ? 'Locating...' : city;
+
+  const handleRemove = async (fav: Favorite) => {
+    await removeFavorite(fav.id);
+    if (selected?.id === fav.id) setSelected(null);
+  };
 
   return (
     <ScrollView
@@ -35,8 +57,42 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.city}>{locLoading ? 'Locating...' : city}</Text>
-      {usingDefault && locError ? <Text style={styles.notice}>{locError}</Text> : null}
+      <TouchableOpacity style={styles.searchButton} onPress={() => router.push('/search' as any)}>
+        <Text style={styles.searchButtonText}>+ Search a city</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.sectionSmall}>Places</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
+        <TouchableOpacity
+          style={[styles.chip, !selected && styles.chipActive]}
+          onPress={() => setSelected(null)}
+        >
+          <Text style={[styles.chipText, !selected && styles.chipTextActive]}>My location</Text>
+        </TouchableOpacity>
+        {favorites.map((fav) => {
+          const active = selected?.id === fav.id;
+          return (
+            <TouchableOpacity
+              key={fav.id}
+              style={[styles.chip, active && styles.chipActive]}
+              onPress={() => setSelected(fav)}
+            >
+              <Text style={[styles.chipText, active && styles.chipTextActive]}>{fav.city}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      {selected ? (
+        <TouchableOpacity onPress={() => handleRemove(selected)}>
+          <Text style={styles.remove}>Remove {selected.city} from favorites</Text>
+        </TouchableOpacity>
+      ) : null}
+
+      <Text style={styles.city}>{title}</Text>
+      {!selected && usingDefault && locError ? (
+        <Text style={styles.notice}>{locError}</Text>
+      ) : null}
 
       {loading && !weather ? <ActivityIndicator size="large" color="#208AEF" /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -72,7 +128,30 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   email: { color: '#666', fontSize: 13 },
   logout: { color: '#d33', fontWeight: '600' },
-  city: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginTop: 24 },
+  searchButton: {
+    backgroundColor: '#208AEF',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  searchButtonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  sectionSmall: { fontSize: 13, color: '#666', marginTop: 16, marginBottom: 8 },
+  chips: { flexGrow: 0 },
+  chip: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    marginRight: 8,
+  },
+  chipActive: { backgroundColor: '#208AEF', borderColor: '#208AEF' },
+  chipText: { color: '#333', fontSize: 14 },
+  chipTextActive: { color: '#fff', fontWeight: '600' },
+  remove: { color: '#d33', fontSize: 13, textAlign: 'center', marginTop: 12 },
+  city: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginTop: 20 },
   notice: { textAlign: 'center', color: '#b26a00', fontSize: 12, marginTop: 4 },
   temp: { fontSize: 64, fontWeight: '300', textAlign: 'center', color: '#208AEF' },
   desc: { fontSize: 20, textAlign: 'center', color: '#333' },
