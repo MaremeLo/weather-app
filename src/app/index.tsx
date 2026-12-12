@@ -1,4 +1,5 @@
 import { useAuth } from '@/context/AuthContext';
+import { useLocation } from '@/hooks/useLocation';
 import { describeWeather, useWeather } from '@/hooks/useWeather';
 import {
   ActivityIndicator,
@@ -10,13 +11,16 @@ import {
   View,
 } from 'react-native';
 
-// Temporary fixed location (Dakar). We'll replace it with GPS next.
-const LATITUDE = 14.6937;
-const LONGITUDE = -17.4441;
+// Used only while the location is still loading
+const FALLBACK = { latitude: 14.6937, longitude: -17.4441 };
 
 export default function HomeScreen() {
   const { user, signOut } = useAuth();
-  const { weather, loading, error, refresh } = useWeather(LATITUDE, LONGITUDE);
+  const { coords, city, loading: locLoading, usingDefault, error: locError } = useLocation();
+
+  const lat = coords?.latitude ?? FALLBACK.latitude;
+  const lon = coords?.longitude ?? FALLBACK.longitude;
+  const { weather, loading, error, refresh } = useWeather(lat, lon);
 
   return (
     <ScrollView
@@ -31,7 +35,8 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.city}>Dakar</Text>
+      <Text style={styles.city}>{locLoading ? 'Locating...' : city}</Text>
+      {usingDefault && locError ? <Text style={styles.notice}>{locError}</Text> : null}
 
       {loading && !weather ? <ActivityIndicator size="large" color="#208AEF" /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -68,6 +73,7 @@ const styles = StyleSheet.create({
   email: { color: '#666', fontSize: 13 },
   logout: { color: '#d33', fontWeight: '600' },
   city: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', marginTop: 24 },
+  notice: { textAlign: 'center', color: '#b26a00', fontSize: 12, marginTop: 4 },
   temp: { fontSize: 64, fontWeight: '300', textAlign: 'center', color: '#208AEF' },
   desc: { fontSize: 20, textAlign: 'center', color: '#333' },
   details: { textAlign: 'center', color: '#666', marginTop: 8, marginBottom: 24 },
