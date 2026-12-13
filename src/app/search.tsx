@@ -1,14 +1,15 @@
+import { useSettings } from '@/context/SettingsContext';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 type Result = {
@@ -22,6 +23,7 @@ type Result = {
 
 export default function SearchScreen() {
   const router = useRouter();
+  const { colors } = useSettings();
   const { addFavorite } = useFavorites();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Result[]>([]);
@@ -58,24 +60,32 @@ export default function SearchScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>Search a city</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Search a city</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.close}>Close</Text>
+          <Text style={{ color: colors.primary, fontWeight: '600' }}>Close</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.searchRow}>
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            { backgroundColor: colors.card, borderColor: colors.border, color: colors.text },
+          ]}
           placeholder="e.g. Paris"
+          placeholderTextColor={colors.subtext}
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={search}
           returnKeyType="search"
         />
-        <TouchableOpacity style={styles.button} onPress={search} disabled={busy}>
+        <TouchableOpacity
+          style={[styles.button, { backgroundColor: colors.primary }]}
+          onPress={search}
+          disabled={busy}
+        >
           {busy ? (
             <ActivityIndicator color="#fff" />
           ) : (
@@ -90,15 +100,15 @@ export default function SearchScreen() {
         data={results}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <View style={[styles.row, { backgroundColor: colors.card }]}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.sub}>
+              <Text style={[styles.name, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[styles.sub, { color: colors.subtext }]}>
                 {[item.admin1, item.country].filter(Boolean).join(', ')}
               </Text>
             </View>
             <TouchableOpacity onPress={() => save(item)}>
-              <Text style={styles.add}>+ Favorite</Text>
+              <Text style={{ color: colors.primary, fontWeight: '600' }}>+ Favorite</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -108,23 +118,19 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f7fd', padding: 24, paddingTop: 56 },
+  container: { flex: 1, padding: 24, paddingTop: 56 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 24, fontWeight: 'bold' },
-  close: { color: '#208AEF', fontWeight: '600' },
   searchRow: { flexDirection: 'row', marginTop: 20, marginBottom: 12 },
   input: {
     flex: 1,
-    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     marginRight: 8,
   },
   button: {
-    backgroundColor: '#208AEF',
     paddingHorizontal: 16,
     borderRadius: 8,
     justifyContent: 'center',
@@ -134,12 +140,10 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     padding: 12,
     borderRadius: 8,
     marginBottom: 8,
   },
   name: { fontSize: 16, fontWeight: '600' },
-  sub: { fontSize: 12, color: '#666' },
-  add: { color: '#208AEF', fontWeight: '600' },
+  sub: { fontSize: 12 },
 });

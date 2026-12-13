@@ -1,10 +1,13 @@
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 function RootNavigator() {
   const { session, loading } = useAuth();
+  const { colors, isDark } = useSettings();
   const segments = useSegments();
   const router = useRouter();
 
@@ -22,13 +25,25 @@ function RootNavigator() {
     }
   }, [session, loading, segments]);
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+    </>
+  );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <SettingsProvider>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </SettingsProvider>
   );
 }
