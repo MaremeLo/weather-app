@@ -213,7 +213,7 @@ eas build --platform android --profile preview
 
 ## Security notes
 
-- `.env`, `google-services.json` handling and the Firebase service account key: the service account key is **never** committed to the repository.
+- `.env` is not committed (see `.env.example`), and the Firebase service account key is never stored in the repository.
 - Only the Supabase publishable key is used in the app. The `service_role` key is only used inside the Edge Function, where it is provided by Supabase.
 - Row Level Security enforces that users can only read and write their own data.
 
