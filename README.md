@@ -17,7 +17,6 @@ Final project for the Mobile Development course (DAUST).
 
 ## Screenshots
 
-<!-- Add your screenshots to a /screenshots folder and update the names below -->
 | Login | Home | Search | Settings |
 |---|---|---|---|
 | ![Login](screenshots/login.png) | ![Home](screenshots/home.png) | ![Search](screenshots/search.png) | ![Settings](screenshots/settings.png) |
