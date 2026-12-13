@@ -131,7 +131,7 @@ Two tables, both with **Row Level Security** so each user can only access their 
 ### Install and run
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/weather-app.git
+git clone https://github.com/MaremeLo/weather-app.git
 cd weather-app
 npm install
 ```

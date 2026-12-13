@@ -89,7 +89,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const colors = isDark ? DARK : LIGHT;
 
   const formatTemp = (celsius: number) =>
-    unit === 'C' ? `${Math.round(celsius)}°` : `${Math.round((celsius * 9) / 5 + 32)}°`;
+    unit === 'C' ? `${Math.round(celsius)}°C` : `${Math.round((celsius * 9) / 5 + 32)}°F`;
 
   const formatWind = (kmh: number) =>
     unit === 'C' ? `${kmh} km/h` : `${Math.round(kmh * 0.621371 * 10) / 10} mph`;
